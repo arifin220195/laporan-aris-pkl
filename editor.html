@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor Dokumentasi Kegiatan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--n:#12294a;--g:#a8842f;--l:#e3dfd5;--bg:#f6f4ef}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2433;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:var(--n);color:#fff;padding:16px 22px;position:sticky;top:0;z-index:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center}header h1{font-size:17px;margin:0;flex:1;min-width:220px}
+button,.fl{font:600 13px system-ui;border:1px solid var(--l);background:#fff;color:var(--n);padding:7px 12px;border-radius:8px;cursor:pointer}header button,header .fl{border-color:#ffffff44;background:#ffffff18;color:#fff}.pri{background:var(--g)!important;border-color:var(--g)!important}
+main{max-width:980px;margin:0 auto;padding:20px}.note{background:#fff;border:1px solid var(--l);border-left:4px solid var(--g);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.s{background:#fff;border:1px solid var(--l);border-radius:14px;padding:16px;margin-bottom:20px}.hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.hd b{font-size:18px;color:var(--n)}
+input[type=text],textarea{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:8px;font:inherit;background:#fcfbf8}textarea{resize:vertical;min-height:54px}
+.l{border:1px dashed #cfc8b6;border-radius:10px;padding:12px;margin:12px 0;background:#faf8f3}.l.drag{border-color:var(--g);background:#fff6dc}.l .hd b{font-size:14px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}.p{background:#fff;border:1px solid var(--l);border-radius:8px;padding:6px}.p img{width:100%;height:110px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}.p div{display:flex;gap:4px;margin-top:6px}.p button{padding:3px 8px;flex:1}
+.x{color:#b3261e}small{color:#6b7385}
+</style></head><body>
+<header><h1>Editor Dokumentasi Kegiatan PKL</h1><label class="fl">Impor ZIP<input id="imp" type="file" accept=".zip" hidden></label><button id="pr">Pratinjau</button><button class="pri" id="ex">Unduh ZIP</button></header>
+<main><div class="note"><b>Cara pakai:</b> tambah sesi → tambah langkah → unggah banyak foto (atau seret ke kotak langkah) → isi keterangan. Klik <b>Unduh ZIP</b>, ekstrak ke folder repository (sejajar dengan <code>index.html</code>, timpa folder <code>dokumentasi</code>), lalu commit &amp; push. Foto otomatis dikecilkan (maks. 1600 px). Langkah tanpa foto tidak ditampilkan di laporan. <b>Unduh dulu sebelum menutup halaman</b>, data tidak tersimpan otomatis.</div><div id="app"></div></main>
+<script>
+var S=[{judul:'Produksi Donat',deskripsi:'',langkah:['Prepare bahan','Mixing / mengadon','Rounding','Resting'].map(n)},{judul:'Finishing',deskripsi:'',langkah:['Memberi topping','Display di etalase'].map(n)}];
+function n(t){return{judul:t,keterangan:'',foto:[]}}
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var $=function(s){return document.querySelector(s)};
+function R(){$('#app').innerHTML=S.map(function(s,i){return'<section class="s" data-i="'+i+'"><div class="hd"><b>'+(i+1)+'.</b><input type="text" data-f="judul" value="'+E(s.judul)+'" placeholder="Nama sesi kegiatan"><button data-a="sUp">↑</button><button data-a="sDn">↓</button><button class="x" data-a="sDel">Hapus</button></div><textarea data-f="deskripsi" placeholder="Deskripsi sesi (opsional)">'+E(s.deskripsi)+'</textarea>'+
+s.langkah.map(function(l,j){return'<div class="l" data-j="'+j+'"><div class="hd"><b>Langkah '+(j+1)+'</b><input type="text" data-f="judul" value="'+E(l.judul)+'" placeholder="Nama langkah"><button data-a="lUp">↑</button><button data-a="lDn">↓</button><button class="x" data-a="lDel">Hapus</button></div><textarea data-f="keterangan" placeholder="Keterangan kegiatan pada langkah ini">'+E(l.keterangan)+'</textarea><div class="ph">'+
+l.foto.map(function(p,k){return'<div class="p" data-k="'+k+'"><img src="'+p.url+'" alt=""><input type="text" data-f="cap" value="'+E(p.cap)+'" placeholder="Keterangan foto"><div><button data-a="pL">←</button><button data-a="pR">→</button><button class="x" data-a="pDel">✕</button></div></div>'}).join('')+
+'</div><label class="fl">+ Unggah foto<input type="file" accept="image/*" multiple hidden data-a="files"></label> <small>'+l.foto.length+' foto · atau seret foto ke kotak ini</small></div>'}).join('')+'<button data-a="lAdd">+ Tambah langkah</button></section>'}).join('')+'<button class="pri" data-a="sAdd">+ Tambah sesi</button>'}
+function mv(a,i,d){var j=i+d;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t}
+function ctx(e){var s=e.target.closest('[data-i]'),l=e.target.closest('[data-j]'),p=e.target.closest('[data-k]');var si=s?+s.dataset.i:-1,li=l?+l.dataset.j:-1,pi=p?+p.dataset.k:-1;return{si:si,li:li,pi:pi,S:S[si],L:S[si]&&S[si].langkah[li],P:S[si]&&S[si].langkah[li]&&S[si].langkah[li].foto[pi]}}
+async function comp(f){var b=await createImageBitmap(f,{imageOrientation:'from-image'}),r=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.82)})}
+async function add(L,files){for(var f of files){if(!/^image\//.test(f.type))continue;var b=await comp(f);L.foto.push({blob:b,url:URL.createObjectURL(b),cap:''})}R()}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-a]');if(!a||a.type==='file')return;var c=ctx(e),k=a.dataset.a;
+ if(k==='sAdd')S.push({judul:'Sesi baru',deskripsi:'',langkah:[n('Langkah baru')]});
+ else if(k==='sDel'){if(!confirm('Hapus sesi ini beserta semua foto?'))return;S.splice(c.si,1)}
+ else if(k==='sUp')mv(S,c.si,-1);else if(k==='sDn')mv(S,c.si,1);
+ else if(k==='lAdd')c.S.langkah.push(n('Langkah baru'));
+ else if(k==='lDel'){if(!confirm('Hapus langkah ini?'))return;c.S.langkah.splice(c.li,1)}
+ else if(k==='lUp')mv(c.S.langkah,c.li,-1);else if(k==='lDn')mv(c.S.langkah,c.li,1);
+ else if(k==='pL')mv(c.L.foto,c.pi,-1);else if(k==='pR')mv(c.L.foto,c.pi,1);else if(k==='pDel')c.L.foto.splice(c.pi,1);else return;R()});
+document.addEventListener('input',function(e){var f=e.target.dataset.f;if(!f)return;var c=ctx(e),o=c.P&&f==='cap'?c.P:c.L&&f!=='deskripsi'?c.L:c.S;o[f]=e.target.value});
+document.addEventListener('change',function(e){if(e.target.dataset.a==='files'){add(ctx(e).L,e.target.files)}});
+document.addEventListener('dragover',function(e){var l=e.target.closest('.l');if(l){e.preventDefault();l.classList.add('drag')}});
+document.addEventListener('dragleave',function(e){var l=e.target.closest('.l');if(l)l.classList.remove('drag')});
+document.addEventListener('drop',function(e){var l=e.target.closest('.l');if(l){e.preventDefault();l.classList.remove('drag');add(ctx(e).L,e.dataTransfer.files)}});
+function build(z){var out=S.map(function(s,i){return{judul:s.judul,deskripsi:s.deskripsi,langkah:s.langkah.map(function(l,j){return{judul:l.judul,keterangan:l.keterangan,foto:l.foto.map(function(p,k){var path='dokumentasi/foto/s'+(i+1)+'-l'+(j+1)+'-'+(k+1)+'.jpg';if(z)z.file(path,p.blob);return{src:path,cap:p.cap}})}})}});return JSON.stringify(out,null,1)}
+$('#ex').onclick=async function(){if(typeof JSZip==='undefined')return alert('Library ZIP belum termuat. Periksa koneksi internet lalu muat ulang.');var z=new JSZip(),j=build(z);z.file('dokumentasi/data.json',j);z.file('dokumentasi/data.js','window.DOKUMENTASI='+j+';\n');var b=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dokumentasi-pkl.zip';a.click()};
+$('#pr').onclick=function(){var t=S.map(function(s,i){return(i+1)+'. '+s.judul+'\n'+s.langkah.filter(function(l){return l.foto.length}).map(function(l){return'   - '+l.judul+' ('+l.foto.length+' foto)'}).join('\n')}).join('\n');alert('Yang akan tampil di laporan:\n\n'+t)};
+$('#imp').onchange=async function(e){try{var z=await JSZip.loadAsync(e.target.files[0]),d=JSON.parse(await z.file('dokumentasi/data.json').async('string'));for(var s of d)for(var l of s.langkah)for(var p of l.foto){var b=await z.file(p.src).async('blob');p.blob=b;p.url=URL.createObjectURL(b)}S=d;R()}catch(x){alert('ZIP tidak valid. Gunakan ZIP hasil unduhan editor ini.')}};
+R();
+</script></body></html>
